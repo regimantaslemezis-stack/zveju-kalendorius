@@ -23,6 +23,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Download offline font files
+        run: python scripts/download_fonts.py
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug -PversionName=1.0.${{ github.run_number }} -PversionCode=${{ github.run_number }}
       - uses: actions/upload-artifact@v4
