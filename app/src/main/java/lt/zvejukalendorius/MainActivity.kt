@@ -34,10 +34,12 @@ class MainActivity : ComponentActivity() {
                         webViewClient = object : WebViewClient() {
                             override fun shouldInterceptRequest(view: WebView, url: String) =
                                 assetLoader.shouldInterceptRequest(Uri.parse(url))
+
                             override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest): Boolean {
                                 val uri = request.url
                                 return if (uri.scheme == "https" || uri.scheme == "http") {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, uri)); true
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                                    true
                                 } else false
                             }
                         }

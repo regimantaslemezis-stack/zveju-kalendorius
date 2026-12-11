@@ -1,25 +1,40 @@
-# Žvejų kalendorius
+# Žvejų kalendorius (Android)
 
-Lietuviška Android programėlė, kurios sąsaja veikia vietiniame WebView. Projekto pagrindas – žvejybos draudimų kalendorius, žuvų dydžių / kiekių atmintinė ir ALIS telkinių paieška.
+Offline-first Android programėlė lietuvių kalba. Pagrindinė sąsaja įdėta kaip vietinis HTML/CSS/JS turinys, rodomas Kotlin + Jetpack Compose `AndroidView` WebView apvalkale. Ji nenaudoja paskyrų, prisijungimo ar reklamų.
 
-## Dabartinė versija
+## Kas įdėta
 
-- Kotlin + Jetpack Compose Android apvalkalas.
-- Vietinis HTML/CSS/JavaScript ekranas.
-- 20 žuvų įrašų ir datos pasirinkimas.
-- ALIS L03 telkinių duomenys parsisiunčiami prieš APK surinkimą.
-- GitHub Actions automatiškai surenka debug APK ir pateikia jį kaip 30 dienų artifact.
+- 20 žuvų rūšių būsenos pasirinktai datai, įskaitant per Naujuosius metus kertančius draudimus ir specialias lašišų / upėtakių / syko sąlygas.
+- Metų draudimų juostos, datų pasirinkimas, artimiausi pasikeitimai ir nemokamos žvejybos dienos.
+- Telkinių paieška visoje pridėtoje ALIS bazėje (10 896 įrašai, duomenų data 2026-12-11), nejautri lietuviškiems diakritiniams ženklams.
+- Leidimų vedlys ir kainų kortelės.
+- Ežero nuotrauka iš pateikto paketo.
+- Automatinis savaitinis ALIS duomenų atnaujinimas GitHub Actions, kai projektas įkeltas į GitHub.
+- APK surinkimas kiekvieno `main` / `master` push metu ir rankiniu būdu per Actions.
 
-## APK surinkimas
+## Surinkimas
 
-Kiekvienas main šakos pakeitimas paleidžia workflow Android APK. APK rasite GitHub repo skiltyje Actions → pasirinktas sėkmingas paleidimas → Artifacts. Reikalinga JDK 17, Android SDK API 35 ir Gradle 8.9.
+Reikalinga JDK 17, Android SDK (API 35) ir Gradle 8.9.
 
-## Duomenys ir teisinė pastaba
+```bash
+python scripts/download_fonts.py
+gradle assembleDebug
+```
 
-Telkinių sąrašas atnaujinamas iš viešo ALIS API. API nėra oficialiai dokumentuota ir gali keistis. Programėlės pateikiama informacija yra pagalbinė atmintinė, ne teisės akto ar ALIS patvirtinimo pakaitalas. Prieš žvejybą būtina patikrinti galiojančias taisykles ir konkretaus telkinio sąlygas oficialiuose šaltiniuose.
+APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Nuorodos
+GitHub Actions workflow `Android APK` surenka APK ir paskelbia jį kaip 30 dienų artifact. Versija nustatoma `1.0.<run_number>`.
 
-- https://m.alisas.lt/permits
-- https://alisas.lt/public-info/L03
-- https://aad.lrv.lt/
+## Duomenų atnaujinimas
+
+`scripts/update_waters.py` parsisiunčia savivaldybių, telkinių ir galiojančių L03 leidimų duomenis iš viešo ALIS API. Workflow `Update ALIS waters` vykdomas kiekvieną pirmadienį ir rankiniu būdu.
+
+Programėlė visada turi įdėtą JSON kopiją. Ji taip pat bando patikrinti nuotolinę kopiją iš numatyto GitHub raw URL ir išsaugo naujesnę versiją vietinėje WebView saugykloje. Kad nuotolinis atnaujinimas veiktų, repozitorija turi būti paskelbta adresu `regimantaslemezis-stack/zveju-kalendorius` su `main` šaka; kol tokios repozitorijos nėra, programėlė tiesiog naudoja įdėtą ALIS duomenų kopiją.
+
+## Svarbu dėl duomenų
+
+ALIS API yra viešas, bet nedokumentuotas ir gali pasikeisti. ALIS duomenys atspindi surinkimo datą, o ne realaus laiko teisinę garantiją. Prieš žvejybą būtina pasitikrinti ALIS ir AAD šaltinius. Programėlė nėra oficialus teisės aktų šaltinis.
+
+## Greita peržiūra telefone arba kompiuteryje
+
+Atidaryk `PERZIURA.html` naršyklėje. Tai vieno failo peržiūra su įterpta telkinių baze ir hero nuotrauka; veikia be interneto. Ji skirta funkcijų ir dizaino peržiūrai, o ne APK diegimui.
