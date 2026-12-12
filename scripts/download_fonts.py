@@ -810,3 +810,51 @@ for _density in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
     (_dir / "ic_launcher.png").write_bytes(_icon_data)
     (_dir / "ic_launcher_round.png").write_bytes(_icon_data)
 print(f"Wrote launcher icon PNG ({len(_icon_data)} bytes) to mipmap densities")
+
+
+# --- Fixed signing keystore ----------------------------------------------
+# CI debug builds were signed with a freshly generated debug keystore on
+# every GitHub Actions runner, so signatures differed between builds and
+# Android refused to install updates over the previous version
+# ("Programa neįdiegta"). This fixed PKCS12 keystore (embedded base64
+# because snapshot pushes accept UTF-8 text only) is decoded before the
+# Gradle build; app/build.gradle.kts signs debug+release with it, so every
+# build has the same signature and updates install over. Password is in
+# build.gradle.kts on purpose: free hobby app, stable key matters more
+# than secrecy here. A failure here SHOULD fail the build.
+_KEYSTORE_P12_B64 = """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"""
+Path("app/zveju-release.p12").write_bytes(_base64.b64decode(_KEYSTORE_P12_B64))
+print("Wrote fixed signing keystore app/zveju-release.p12")
