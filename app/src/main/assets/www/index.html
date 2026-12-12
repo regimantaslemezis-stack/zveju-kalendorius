@@ -61,7 +61,7 @@
 <p><b>Duomenų šaltiniai</b><br>Telkinių nuomos duomenys: ALIS (Aplinkos apsaugos informacinė sistema), atnaujinami automatiškai kiekvieną pirmadienį; draudimų datos, dydžiai ir limitai — pagal galiojančias žvejybos taisykles.</p>
 <p>Telkinių duomenys patikrinti: <span id="aboutDate">2026-12-11</span></p>
 <p>Tai ne oficialus šaltinis. Prieš žvejodamas patikrink telkinio statusą ALIS ir galiojančias taisykles.</p>
-<p>Versija: 1.0</p></div></section>
+<p>Versija: <span id="appVersion">1.0</span></p></div></section>
 <footer class="footer"><b>Šaltiniai</b><p><a href="https://aad.lrv.lt/public/canonical/1792996063/5620/Zvejybos-atmintine-AAD-koreguota-2026-10-26.pdf">AAD žvejybos atmintinė</a> (atnaujinta 2026-05-15)<br><a href="https://alisas.lt/public-info/L03">ALIS viešoji informacija L03</a> (visi Lietuvos telkiniai, patikrinta <span id="sourcesDate">2026-12-11</span>)<br><a href="https://aad.lrv.lt/lt/konsultacijos/atmintines/zvejyba/zvejybos-draudimai-upiu-ruozuose/">AAD: žvejybos sąlygos konkrečiuose telkiniuose</a></p><div class="warning">Tai ne oficialus šaltinis. Nuomininkai ir taisyklės keičiasi — prieš žvejybą statusą ir sąlygas visada pasitikrink ALIS. Klaidinga data ar leidimas gali reikšti baudą.</div><p class="hint">Telkinių duomenys: ALIS L03 · <span id="footerDate">2026-12-11</span> · veikia neprisijungus.</p></footer>
 </main>
 <script>
@@ -157,4 +157,13 @@ renderAll();loadWaters();
   showTab('siandien');
 })();
 document.getElementById('homeBtn').addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+// „Apie" skirtukas: tikra įdiegta versija iš Android (MainActivity perduoda
+// packageManager versionName per AndroidApp sąsają). Naršyklėje sąsajos nėra —
+// lieka atsarginė „1.0".
+try{
+  if(window.AndroidApp&&AndroidApp.getVersionName){
+    var _v=AndroidApp.getVersionName();
+    if(_v)document.getElementById('appVersion').textContent=_v;
+  }
+}catch(e){}
 </script></body></html>
