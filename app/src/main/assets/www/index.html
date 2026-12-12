@@ -114,9 +114,15 @@ renderAll();loadWaters();
   document.querySelectorAll('.nav [data-tab]').forEach(function(b){
     b.addEventListener('click',function(){showTab(b.dataset.tab);});
   });
-  // Hero CTA mygtukai turi atidaryti atitinkama skirtuka, o ne slinkti i paslepta sekcija
+  // Hero CTA mygtukai: atidaryti atitinkama skirtuka ir nuslinkti iki jo turinio.
+  // Vien showTab() nepakanka: hero matomas tik 'siandien' skirtuke, todel
+  // „Siandienos draudimai" (go('siandien')) nieko vizualiai nepadarydavo.
   var _go=window.go;
-  window.go=function(id){ showTab(id); };
+  window.go=function(id){
+    showTab(id);
+    var sec=document.getElementById(id);
+    if(sec) requestAnimationFrame(function(){ sec.scrollIntoView({behavior:'smooth'}); });
+  };
   showTab('siandien');
 })();
 document.getElementById('homeBtn').addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
