@@ -54,9 +54,9 @@
 /* Kalbų pasirinkimas su vėliavėlėmis */
 /* Safe-area: programa piesia po status bar (edge-to-edge), todel kalbu juostai reikia tarpo virsuje */
 .langbar{max-width:1120px;margin:auto;padding:max(40px,calc(12px + env(safe-area-inset-top,0px))) 12px 10px}
-.langseg{display:flex;width:100%;max-width:100%;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;box-shadow:0 1px 2px rgba(8,63,57,.06)}
-.langseg button{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:650;padding:6px 4px;border-radius:999px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-@media(max-width:560px){.langseg button{font-size:12px}}
+.langseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:100%;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;box-shadow:0 1px 2px rgba(8,63,57,.06)}
+.langseg button{min-width:0;width:100%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:650;padding:6px 4px;border-radius:999px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+@media(max-width:560px){.langseg button{font-size:11.5px;gap:4px;padding:6px 2px}.langseg button svg{width:16px;height:12px}.langpick-in .langseg button{font-size:17px;gap:8px}.langpick-in .langseg button svg{width:30px;height:22px}}
 .langseg button svg{width:18px;height:13px;border-radius:2.5px;box-shadow:0 0 0 1px rgba(8,63,57,.14);flex:0 0 auto}
 .langseg button.active{background:var(--teal);color:#fff;box-shadow:0 3px 10px rgba(13,92,82,.3)}
 .langseg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -72,8 +72,9 @@ button.stat:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .langpick.hidden{display:none}
 .langpick-in{width:100%;max-width:420px;text-align:center}
 .langpick-in h2{margin-bottom:6px}
-.langpick-in .langseg{flex-direction:column;gap:10px;margin-top:18px;background:transparent;border:0;box-shadow:none;padding:0}
-.langpick-in .langseg button{flex:none;min-height:58px;font-size:17px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.langpick-in .langseg{display:flex;flex-direction:column;gap:10px;margin-top:18px;background:transparent;border:0;box-shadow:none;padding:0}
+.langpick-in .langseg button{flex:none;width:100%;min-height:58px;font-size:17px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.langpick-in .langseg button.active{background:var(--teal);border-color:var(--teal);color:#fff}
 .langpick-in .langseg button svg{width:30px;height:22px}
 .mano-grid{display:grid;gap:12px}
 .favcard{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
