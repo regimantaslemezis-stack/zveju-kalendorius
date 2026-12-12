@@ -1,6 +1,9 @@
 package lt.zvejukalendorius
 
 import android.annotation.SuppressLint
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.content.Intent
 import android.net.Uri
@@ -57,6 +60,24 @@ class MainActivity : ComponentActivity() {
                                     .versionName ?: "1.0"
                             } catch (e: Exception) {
                                 "1.0"
+                            }
+                            @JavascriptInterface
+                            fun syncReminders(json: String) {
+                                ReminderScheduler.saveAndSchedule(context, json)
+                            }
+
+                            @JavascriptInterface
+                            fun requestNotificationPermission() {
+                                if (Build.VERSION.SDK_INT >= 33 &&
+                                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                                        != PackageManager.PERMISSION_GRANTED
+                                ) {
+                                    runOnUiThread {
+                                        requestPermissions(
+                                            arrayOf(Manifest.permission.POST_NOTIFICATIONS), 7102
+                                        )
+                                    }
+                                }
                             }
                         }, "AndroidApp")
                         loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
