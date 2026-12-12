@@ -49,9 +49,10 @@
 }
 
 /* Kalbų pasirinkimas su vėliavėlėmis */
-.langbar{display:flex;justify-content:flex-end;padding:12px 16px 0}
-.langseg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;box-shadow:0 1px 2px rgba(8,63,57,.06)}
-.langseg button{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:650;padding:6px 11px;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.langbar{padding:12px 0 0}
+.langseg{display:flex;width:100%;max-width:100%;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;box-shadow:0 1px 2px rgba(8,63,57,.06)}
+.langseg button{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:650;padding:6px 4px;border-radius:999px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+@media(max-width:560px){.langbar{margin:0 -4px}.langseg button{font-size:12px}}
 .langseg button svg{width:18px;height:13px;border-radius:2.5px;box-shadow:0 0 0 1px rgba(8,63,57,.14);flex:0 0 auto}
 .langseg button.active{background:var(--teal);color:#fff;box-shadow:0 3px 10px rgba(13,92,82,.3)}
 .langseg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
