@@ -5,8 +5,14 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.content.Context
 import android.content.Intent
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -19,6 +25,12 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : ComponentActivity() {
+    private var webViewRef: WebView? = null
+    private var locationListener: LocationListener? = null
+    private var locationDone = true
+    private val locationHandler = Handler(Looper.getMainLooper())
+    private var locationTimeout: Runnable? = null
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,6 +42,7 @@ class MainActivity : ComponentActivity() {
                         .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(context))
                         .build()
                     WebView(context).apply {
+                        webViewRef = this
                         settings.javaScriptEnabled = true
                         settings.domStorageEnabled = true
                         settings.allowFileAccess = false
@@ -66,6 +79,14 @@ class MainActivity : ComponentActivity() {
                                 ReminderScheduler.saveAndSchedule(context, json)
                             }
 
+                            // GPS „Artimiausi telkiniai": leidimo prašoma tik
+                            // paspaudus mygtuką. Vieta naudojama tik telefone
+                            // (atstumams skaičiuoti), niekur nesiunčiama.
+                            @JavascriptInterface
+                            fun requestLocation() {
+                                runOnUiThread { requestLocationInternal() }
+                            }
+
                             @JavascriptInterface
                             fun requestNotificationPermission() {
                                 if (Build.VERSION.SDK_INT >= 33 &&
@@ -83,6 +104,146 @@ class MainActivity : ComponentActivity() {
                         loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
                     }
                 }
+            )
+        }
+    }
+
+    private fun hasLocationPermission(): Boolean =
+        checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED ||
+        checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
+
+    private fun requestLocationInternal() {
+        if (hasLocationPermission()) {
+            fetchLocation()
+        } else {
+            requestPermissions(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ), 7103
+            )
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 7103) {
+            if (hasLocationPermission()) fetchLocation()
+            else sendLocationError("denied")
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun fetchLocation() {
+        if (!hasLocationPermission()) {
+            sendLocationError("denied")
+            return
+        }
+        val lm = getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+        if (lm == null) {
+            sendLocationError("unavailable")
+            return
+        }
+        val providers = listOf(
+            LocationManager.GPS_PROVIDER,
+            LocationManager.NETWORK_PROVIDER
+        ).filter { try { lm.isProviderEnabled(it) } catch (e: Exception) { false } }
+        if (providers.isEmpty()) {
+            sendLocationError("unavailable")
+            return
+        }
+        var lastKnown: Location? = null
+        for (provider in providers) {
+            try {
+                val loc = lm.getLastKnownLocation(provider)
+                val prev = lastKnown
+                if (loc != null && (prev == null || loc.time > prev.time)) {
+                    lastKnown = loc
+                }
+            } catch (e: Exception) { /* ignore */ }
+        }
+        // Šviežia paskutinė žinoma vieta (<5 min) - grąžiname iš karto.
+        val fresh = lastKnown
+        if (fresh != null &&
+            System.currentTimeMillis() - fresh.time < 5 * 60 * 1000
+        ) {
+            sendLocationResult(fresh.latitude, fresh.longitude)
+            return
+        }
+        locationDone = false
+        val listener = object : LocationListener {
+            override fun onLocationChanged(location: Location) {
+                finishLocation(location.latitude, location.longitude, null)
+            }
+            @Deprecated("Deprecated in Java")
+            override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+            override fun onProviderEnabled(provider: String) {}
+            override fun onProviderDisabled(provider: String) {}
+        }
+        locationListener = listener
+        var requested = false
+        for (provider in providers) {
+            try {
+                lm.requestLocationUpdates(provider, 0L, 0f, listener, Looper.getMainLooper())
+                requested = true
+            } catch (e: Exception) { /* ignore */ }
+        }
+        if (!requested) {
+            val fallback = lastKnown
+            if (fallback != null) {
+                sendLocationResult(fallback.latitude, fallback.longitude)
+            } else {
+                sendLocationError("unavailable")
+            }
+            return
+        }
+        val timeout = Runnable {
+            // Per 10 s naujos vietos negavome: senesnė žinoma arba klaida.
+            val fallback = lastKnown
+            if (fallback != null) {
+                finishLocation(fallback.latitude, fallback.longitude, null)
+            } else {
+                finishLocation(0.0, 0.0, "timeout")
+            }
+        }
+        locationTimeout = timeout
+        locationHandler.postDelayed(timeout, 10000)
+    }
+
+    private fun finishLocation(lat: Double, lon: Double, error: String?) {
+        if (locationDone) return
+        locationDone = true
+        locationTimeout?.let { locationHandler.removeCallbacks(it) }
+        locationTimeout = null
+        val listener = locationListener
+        locationListener = null
+        if (listener != null) {
+            try {
+                val lm = getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+                lm?.removeUpdates(listener)
+            } catch (e: Exception) { /* ignore */ }
+        }
+        if (error != null) sendLocationError(error) else sendLocationResult(lat, lon)
+    }
+
+    private fun sendLocationResult(lat: Double, lon: Double) {
+        runOnUiThread {
+            webViewRef?.evaluateJavascript(
+                "window.onLocationResult && window.onLocationResult($lat, $lon)", null
+            )
+        }
+    }
+
+    private fun sendLocationError(code: String) {
+        runOnUiThread {
+            webViewRef?.evaluateJavascript(
+                "window.onLocationError && window.onLocationError('$code')", null
             )
         }
     }
