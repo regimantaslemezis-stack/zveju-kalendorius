@@ -28,7 +28,7 @@ jobs:
       - name: Decode signing keystore
         env:
           ZVEJU_KEYSTORE_BASE64: ${{ secrets.ZVEJU_KEYSTORE_BASE64 }}
-        run: echo "$ZVEJU_KEYSTORE_BASE64" | base64 -d > app/zveju-release.p12
+        run: printf %s "$ZVEJU_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > app/zveju-release.p12
       - name: Build debug APK
         env:
           ZVEJU_KEYSTORE_PASSWORD: ${{ secrets.ZVEJU_KEYSTORE_PASSWORD }}
