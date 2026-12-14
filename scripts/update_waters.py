@@ -22,6 +22,9 @@ from pathlib import Path
 BASE = "https://alisas.lt/api/public/v1"
 OUT = Path("app/src/main/assets/waters.json")
 COORDS_FILE = Path(__file__).resolve().parent / "uetk_coords.json"
+SHORELINE_FILE = Path(__file__).resolve().parent / "uetk_shoreline.json"
+STOCKING_FILE = Path(__file__).resolve().parent / "stocking.json"
+STOCKING_API = "https://maps.biip.lt/proxy/zuvinimas/public/uetk/statistics/byYear"
 UETK_API = ("https://get.data.gov.lt/datasets/gov/aaa/ezerai_tvenkiniai"
             "/EzerasTvenkinys")
 # Baltijos jūra (00090001) - ne ežeras, centro taškas būtų jūroje.
@@ -166,6 +169,52 @@ def load_coords():
     return coords
 
 
+def load_shoreline():
+    """Pakrantės ilgis km pagal kodą (UETK WFS, statinis failas)."""
+    try:
+        return {str(k): float(v) for k, v in
+                json.loads(SHORELINE_FILE.read_text(encoding="utf-8")).items()}
+    except Exception as exc:
+        print(f"WARNING: shoreline not loaded ({exc})")
+        return {}
+
+
+def _compact_stocking(data):
+    out = {}
+    for code, v in (data or {}).items():
+        rows = []
+        for year, yv in sorted((v.get("byYear") or {}).items(),
+                                reverse=True)[:4]:
+            for fv in (yv.get("byFish") or {}).values():
+                if fv.get("count"):
+                    rows.append([int(year), fv["fishType"]["label"],
+                                 fv["count"]])
+        rows.sort(key=lambda r: (-r[0], -r[2]))
+        if rows:
+            out[str(code)] = rows[:6]
+    return out
+
+
+def load_stocking():
+    """Įžuvinimas iš BĮIP viešo API; nepavykus - statinis failas."""
+    try:
+        req = urllib.request.Request(
+            STOCKING_API, headers={"User-Agent": "ZvejuKalendorius/1.0"})
+        with urllib.request.urlopen(req, timeout=40) as response:
+            fresh = _compact_stocking(
+                json.loads(response.read().decode("utf-8")))
+        if len(fresh) >= 500:
+            print(f"Įžuvinimas iš BĮIP: {len(fresh)} telkinių")
+            return fresh
+        print(f"WARNING: BĮIP grąžino tik {len(fresh)}, statinis failas")
+    except Exception as exc:
+        print(f"WARNING: BĮIP nepasiekiama ({exc}), statinis failas")
+    try:
+        return json.loads(STOCKING_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
 try:
     municipalities = get(f"{BASE}/cl/savivaldybes")
     waters = []
@@ -205,6 +254,16 @@ try:
         hit = coords.get(str(row["code"]))
         if hit:
             row["lat"], row["lon"], row["area"] = hit[0], hit[1], hit[2]
+    shoreline = load_shoreline()
+    stocking = load_stocking()
+    for row in rows:
+        code = str(row["code"])
+        if code in shoreline:
+            row["shoreline"] = shoreline[code]
+        if code in stocking:
+            row["stocking"] = stocking[code]
+    print(f"Pakrantė: {sum(1 for r in rows if 'shoreline' in r)} įrašų, "
+          f"įžuvinimas: {sum(1 for r in rows if 'stocking' in r)} įrašų")
     covered = len([c for c in lake_codes if str(c) in coords])
     print(f"Koordinatės: {covered}/{len(lake_codes)} unikalių ežerų/tvenkinių kodų")
     OUT.parent.mkdir(parents=True, exist_ok=True)
