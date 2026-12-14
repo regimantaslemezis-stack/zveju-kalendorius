@@ -8,19 +8,17 @@ android {
     namespace = "lt.zvejukalendorius"
     compileSdk = 35
 
-    // Fixed signing key for every build. CI previously used a freshly
-    // generated debug keystore per runner, so signatures differed between
-    // builds and Android refused update installs. The keystore file is
-    // decoded from base64 by scripts/download_fonts.py before the build.
-    // Password is committed on purpose: free hobby app, a stable key
-    // matters more than secrecy here. Do not change this key, or users
-    // will have to uninstall before updating again.
+    // Fixed signing key for every build, so Android accepts update
+    // installs. The keystore file and password come from GitHub Actions
+    // secrets (decoded by the workflow before the build); nothing secret
+    // is committed. Do not change this key, or users will have to
+    // uninstall before updating again.
     signingConfigs {
         create("fixed") {
             storeFile = file("zveju-release.p12")
-            storePassword = System.getenv("ZVEJU_KEYSTORE_PASSWORD") ?: "zveju-kalendorius"
+            storePassword = System.getenv("ZVEJU_KEYSTORE_PASSWORD")
             keyAlias = System.getenv("ZVEJU_KEY_ALIAS") ?: "zveju"
-            keyPassword = System.getenv("ZVEJU_KEYSTORE_PASSWORD") ?: "zveju-kalendorius"
+            keyPassword = System.getenv("ZVEJU_KEYSTORE_PASSWORD")
             storeType = "PKCS12"
         }
     }
