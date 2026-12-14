@@ -18,9 +18,9 @@ android {
     signingConfigs {
         create("fixed") {
             storeFile = file("zveju-release.p12")
-            storePassword = "zveju-kalendorius"
-            keyAlias = "zveju"
-            keyPassword = "zveju-kalendorius"
+            storePassword = System.getenv("ZVEJU_KEYSTORE_PASSWORD") ?: "zveju-kalendorius"
+            keyAlias = System.getenv("ZVEJU_KEY_ALIAS") ?: "zveju"
+            keyPassword = System.getenv("ZVEJU_KEYSTORE_PASSWORD") ?: "zveju-kalendorius"
             storeType = "PKCS12"
         }
     }
