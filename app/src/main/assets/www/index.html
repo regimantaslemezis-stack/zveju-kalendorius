@@ -1142,7 +1142,7 @@ set('setDataH',st.dataH);set('dataUpdateBtn',st.dataBtn);set('setFreeH',st.freeH
 let dd=$('setDataDate');if(dd)dd.textContent=st.dataDate(_genDate||t.noDate);
 let tb={auto:st.themeAuto,light:st.themeLight,dark:st.themeDark};document.querySelectorAll('[data-theme-choice]').forEach(b=>b.textContent=tb[b.dataset.themeChoice]||b.textContent);
 let re=$('remEnabled');if(re)re.checked=lsGet('zveju-rem-enabled',1)!==0;applyTheme()}
-function openSettings(){let ov=$('settingsOverlay');if(!ov)return;renderSettingsStatic();ov.classList.remove('hidden');ov.scrollTop=0;try{history.pushState({zvejuOverlay:'settings'},'')}catch(e){}let c=$('settingsClose');if(c)c.focus()}
+function openSettings(){let ov=$('settingsOverlay');if(!ov)return;renderSettingsStatic();ov.classList.remove('hidden');ov.scrollTop=0;try{history.pushState({zvejuOverlay:'settings'},'')}catch(e){}let c=$('settingsClose');if(c)c.focus({preventScroll:true});ov.scrollTop=0;requestAnimationFrame(()=>{ov.scrollTop=0})}
 function closeSettings(){let ov=$('settingsOverlay');if(!ov||ov.classList.contains('hidden'))return;ov.classList.add('hidden');let g=$('gearBtn');if(g)g.focus();if(!window._backClose&&history.state&&history.state.zvejuOverlay==='settings'){try{history.back()}catch(e){}}}
 let _famWater=null;
 function famCount(id){let el=$(id);let n=el?parseInt(el.value,10):0;if(!isFinite(n)||n<0)n=0;if(n>50)n=50;return n}
