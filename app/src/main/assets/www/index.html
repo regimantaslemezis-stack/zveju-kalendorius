@@ -177,12 +177,37 @@ html[data-theme="light"]{color-scheme:light}
 .calendar{overflow-x:auto}.months,.barrow{min-width:760px;grid-template-columns:140px repeat(12,minmax(42px,1fr))!important;gap:4px}
 .months{font-size:12px!important}.months span{white-space:nowrap;overflow:visible;text-align:center}
 .barrow{font-size:12px}.barrow>*{min-width:0}.barrow>:first-child{white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:none;line-height:1.25}
+
+/* Navigacijos stiliai */
+body[data-navstyle="bottom"]{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+body[data-navstyle="bottom"] .nav{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:55;padding-bottom:env(safe-area-inset-bottom,0px)}
+body[data-navstyle="bottom"] .navin,body[data-navstyle="top"] .navin{grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 10px!important}
+body[data-navstyle="top"] .nav{position:sticky;top:0;z-index:55}
+body[data-navstyle="bottom"] .nav [data-tab="metai"],body[data-navstyle="bottom"] .nav [data-tab="leidimai"],body[data-navstyle="bottom"] .nav .home-btn,body[data-navstyle="top"] .nav [data-tab="metai"],body[data-navstyle="top"] .nav [data-tab="leidimai"],body[data-navstyle="top"] .nav .home-btn{display:none}
+body[data-navstyle="top"] .navin{padding-right:64px!important}
+body[data-navstyle="cards"] .nav{display:none}
+.navshortcut{display:none;width:100%;text-align:left;margin:0 0 14px;padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font:inherit;font-weight:800;cursor:pointer;box-shadow:var(--shadow)}
+body[data-navstyle="bottom"] .navshortcut,body[data-navstyle="top"] .navshortcut{display:block}
+.navshortcut small{display:block;font-weight:600;color:var(--muted);margin-top:4px}
+#qCards{display:none;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+body[data-navstyle="cards"][data-curtab="siandien"] #qCards{display:grid}
+.qcard{min-height:104px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:850;font-size:17px;padding:16px;text-align:left;cursor:pointer;box-shadow:var(--shadow)}
+.qcard small{display:block;color:var(--muted);font-weight:600;font-size:13px;margin-top:6px}
+#cardsHome{display:none;position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:56;width:52px;height:52px;border-radius:14px;background:var(--teal);color:#fff;border:0;font-size:22px;cursor:pointer;box-shadow:var(--shadow)}
+body[data-navstyle="cards"] #cardsHome.show{display:block}
+@media(max-width:420px){#qCards{grid-template-columns:1fr}.qcard{min-height:76px}}
 </style><script>try{var _th=localStorage.getItem('zveju-v2-theme')||localStorage.getItem('zveju-theme');if(_th) _th=JSON.parse(_th);if(_th==='dark'||_th==='light')document.documentElement.dataset.theme=_th}catch(e){}</script></head>
 <body>
 <div class="langpick hidden" id="langPick" role="dialog" aria-modal="true" aria-label="Pasirinkite kalbą"><div class="langpick-in"><h2>🎣 Žvejų kalendorius</h2><p class="muted">Pasirink kalbą · Обери мову · Choose language</p><div class="langseg" role="group" aria-label="Kalba / Мова / Language"><button type="button" data-lang="lt" aria-label="Lietuvių" title="Lietuvių"><svg viewBox="0 0 18 13" aria-hidden="true"><rect width="18" height="4.34" fill="#fdb913"/><rect y="4.34" width="18" height="4.33" fill="#006a44"/><rect y="8.67" width="18" height="4.33" fill="#c1272d"/></svg>Lietuvių</button><button type="button" data-lang="uk" aria-label="Українська" title="Українська"><svg viewBox="0 0 18 13" aria-hidden="true"><rect width="18" height="6.5" fill="#005bbb"/><rect y="6.5" width="18" height="6.5" fill="#ffd500"/></svg>Українська</button><button type="button" data-lang="en" aria-label="English" title="English"><svg viewBox="0 0 18 13" aria-hidden="true"><rect width="18" height="13" fill="#012169"/><path d="M0 0L18 13M18 0L0 13" stroke="#fff" stroke-width="2.6"/><path d="M0 0L18 13M18 0L0 13" stroke="#C8102E" stroke-width="1.1"/><path d="M9 0V13M0 6.5H18" stroke="#fff" stroke-width="4.2"/><path d="M9 0V13M0 6.5H18" stroke="#C8102E" stroke-width="2.4"/></svg>English</button></div></div></div>
 <button type="button" class="gearbtn" id="gearBtn" aria-label="Nustatymai" title="Nustatymai">⚙️</button>
 <header class="hero"><div class="hero-in"><div class="badge" id="dataBadge">Duomenys patikrinti 2026-12-11</div><h1>Ką šiandien galima gaudyti?</h1><p>Draudimų kalendorius, dydžiai ir leidimai vienoje vietoje — kad prie ežero nebereikėtų spėlioti, ar gausi baudą.</p><div class="cta"><button class="gold" id="ctaPermitBtn">Kokio leidimo reikia mano ežerui?</button><button class="ghost" id="ctaBansBtn" id="ctaBansBtn">Šiandienos draudimai</button></div></div></header>
 <div class="wrap homewrap" id="homeWrap"><div class="card argaliu homecard" id="homeCard" role="region" aria-labelledby="homeH"><h2 id="homeH">🎣 Ar galiu šiandien žvejoti?</h2><p class="hint" id="homeSub">Pasirink telkinį ir žuvį — atsakymą gausi iš karto.</p><label class="arglabel" id="homeWaterLabel" for="homeWater">Telkinys</label><div class="searchrow"><input id="homeWater" placeholder="Pvz., Rėkyva" style="flex:1 1 auto;min-width:0"><button class="primary" id="homeCheck" type="button">Tikrinti</button></div><div id="homeSuggest" class="suggest" role="listbox" aria-label="Pasiūlymai"></div><div id="homeChoices"></div><label class="arglabel" id="homeFishLabel" for="homeFish">Žuvis</label><select id="homeFish" style="width:100%"></select><div id="homeAnswer" class="result hidden" aria-live="polite"></div><button type="button" class="gpsbtn" id="shoreBtn">📍 Patikra prie kranto — kur aš esu?</button><div id="shoreResult" class="result hidden" aria-live="polite"></div></div></div>
+<div class="wrap"><div id="qCards" role="navigation" aria-label="Navigacija">
+<button type="button" class="qcard" data-qtab="siandien"><span data-q="q1">🎣 Ar galiu žvejoti?</span><small data-q="q1s">Telkinys, žuvis ir atsakymas iš karto</small></button>
+<button type="button" class="qcard" data-qtab="telkinys"><span data-q="q2">🎫 Kokio leidimo reikia?</span><small data-q="q2s">Telkinio statusas ir kur pirkti</small></button>
+<button type="button" class="qcard" data-qtab="zuvys"><span data-q="q3">⛔ Kas draudžiama?</span><small data-q="q3s">Draudimai, dydžiai ir limitai</small></button>
+<button type="button" class="qcard" data-qtab="mano"><span data-q="q4">⭐ Mano leidimai</span><small data-q="q4s">Leidimai, mėgstami ir priminimai</small></button>
+</div></div><button type="button" id="cardsHome" aria-label="Pradžia" title="Pradžia">⌂</button>
 <nav class="nav"><div class="navin"><button type="button" class="home-btn" id="homeBtn" data-tab="siandien" aria-label="Pradžia" title="Pradžia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg></button><button type="button" data-tab="siandien" class="active">Šiandien</button><button type="button" data-tab="zuvys">Žuvys ir dydžiai</button><button type="button" data-tab="metai">Metų kalendorius</button><button type="button" data-tab="telkinys">Telkinys ir leidimas</button><button type="button" data-tab="leidimai">Leidimų kainos</button><button type="button" data-tab="mano">Mano</button></div></nav>
 <main class="wrap">
 <section id="siandien" class="section"><h2>Šiandien</h2><p class="sub">Pasitikrink, ką galima gaudyti pasirinktą dieną.</p><div class="card argaliu" id="arGaliuCard"><h3 id="argH">🎣 Ar galiu šiandien žvejoti?</h3><label class="arglabel" id="argWaterLabel" for="argWater">Telkinys</label><div class="searchrow"><input id="argWater" placeholder="Pvz., Rėkyva" style="flex:1 1 auto;min-width:0"><button class="primary" id="argCheck" type="button">Tikrinti</button></div><div id="argSuggest" class="suggest" role="listbox" aria-label="Pasiūlymai"></div><div class="quick" id="argQuick"></div><div id="argChoices"></div><div class="argrow"><div class="arggrow"><label class="arglabel" id="argFishLabel" for="argFish">Žuvis</label><select id="argFish" style="width:100%"></select></div><div><label class="arglabel" id="argDateLabel">Data</label><div class="datesel"><select id="argDay" aria-label="Diena"></select><select id="argMonth" aria-label="Mėnuo"></select><select id="argYear" aria-label="Metai"></select></div></div></div><div id="argAnswer" class="result hidden" aria-live="polite"></div></div><div class="card"><div class="todaytop"><div><div class="eyebrow" id="dateLabel">ŠIANDIEN</div><div class="big" id="dateText"></div></div><div class="datebox"><button id="todayBtn" class="hidden" style="width:100%">Grįžti į šiandien</button></div></div><div class="summary"><button type="button" class="stat ok" data-status-filter="ok"><div class="number" id="countOk">—</div><span class="statlabel">galima gaudyti</span><span class="statgo">žiūrėti sąrašą ›</span></button><button type="button" class="stat bad" data-status-filter="bad"><div class="number" id="countBad">—</div><span class="statlabel">draudžiama</span><span class="statgo">žiūrėti sąrašą ›</span></button><button type="button" class="stat warn" data-status-filter="special"><div class="number" id="countWarn">—</div><span class="statlabel">tik su kortele / specialios sąlygos</span><span class="statgo">žiūrėti sąrašą ›</span></button></div><div class="wow" id="wowCard"></div><div id="freeDay" class="result caution hidden">Šiandien — nemokamos žvejybos diena valstybiniuose telkiniuose be limituotos žvejybos.</div><div class="fold changes"><button type="button" class="fold-h" data-fold="upcomingFold" aria-expanded="false" aria-controls="fold-upcomingFold"><span class="fold-title">Artimiausi pasikeitimai</span><span class="chev" aria-hidden="true">▾</span></button><div class="fold-b" id="fold-upcomingFold" hidden><div id="upcoming"></div></div></div></div><div class="card ice fold" id="iceCard"><button type="button" class="fold-h" data-fold="iceFold" aria-expanded="false" aria-controls="fold-iceFold"><span class="fold-title">❄️ Ledo saugumas</span><span class="chev" aria-hidden="true">▾</span></button><div class="fold-b" id="fold-iceFold" hidden><ul><li>Vienam žmogui saugus ledas — bent 7 cm, grupei — bent 12 cm.</li><li>Upių ledas niekada nesaugus — srovė jį plonina.</li><li>Prie įtekančių upelių, šaltinių ir tiltų ledas plonesnis.</li><li>Turėk smaigus ir virvę, neik vienas į nežinomą ledą, storį tikrink grąžtu ar kirtikliu, ne koja.</li><li>Įlūžus nepanikuok: kūną laikyk horizontaliai ir šliaužk atgal ta kryptimi, iš kur atėjai.</li></ul></div></div></section>
@@ -199,6 +224,7 @@ html[data-theme="light"]{color-scheme:light}
 <footer class="footer"><b>Šaltiniai</b><p><a href="https://aad.lrv.lt/public/canonical/1792996063/5620/Zvejybos-atmintine-AAD-koreguota-2026-10-26.pdf">AAD žvejybos atmintinė</a> (atnaujinta 2026-05-15)<br><a href="https://alisas.lt/public-info/L03">ALIS viešoji informacija L03</a> (visi Lietuvos telkiniai, patikrinta <span class="js-sources-date">2026-12-11</span>)<br><a href="https://aad.lrv.lt/lt/konsultacijos/atmintines/zvejyba/zvejybos-draudimai-upiu-ruozuose/">AAD: žvejybos sąlygos konkrečiuose telkiniuose</a></p><div class="warning">Tai ne oficialus šaltinis. Nuomininkai ir taisyklės keičiasi — prieš žvejybą statusą ir sąlygas visada pasitikrink ALIS. Klaidinga data ar leidimas gali reikšti baudą.</div><p class="hint">Telkinių duomenys: ALIS L03 · <span class="js-footer-date">2026-12-11</span> · veikia neprisijungus.</p></footer>
 </main>
 <div class="insp hidden" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="setTitle"><div class="insp-in"><h2 id="setTitle">⚙️ Nustatymai</h2><div class="mano-grid" id="settingsBody">
+<div class="card"><h3 id="setNavH">🧭 Navigacija</h3><div class="setseg" role="group" id="navSeg"><button type="button" data-nav-choice="bottom">Apačioje</button><button type="button" data-nav-choice="top">Viršuje</button><button type="button" data-nav-choice="cards">Kortelės</button></div><p class="hint" id="setNavHint"></p></div>
 <div class="card"><h3 id="setThemeH">🎨 Tema</h3><div class="setseg" role="group" id="themeSeg"><button type="button" data-theme-choice="auto">Automatinė</button><button type="button" data-theme-choice="light">Šviesi</button><button type="button" data-theme-choice="dark">Tamsi</button></div></div>
 <div class="card"><h3 id="setRemH">🔔 Priminimai</h3><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="remEnabled" style="margin-top:3px"><span><span id="remEnabledLabel">Priminimai įjungti</span><br><small class="hint" id="remEnabledHint"></small></span></label></div>
 <div class="card"><h3 id="setDataH">🗄️ Telkinių duomenys</h3><p class="hint" id="setDataDate"></p><button type="button" class="primary widebtn" id="dataUpdateBtn">Atnaujinti duomenis dabar</button><p class="hint" id="dataUpdateMsg" aria-live="polite"></p></div>
@@ -1204,4 +1230,52 @@ try{
   }
 }catch(e){}
 let gj=$('gearJumpBtn');if(gj)gj.addEventListener('click',()=>{let c=$('gearCard');let open=c.hidden;c.hidden=!open;gj.setAttribute('aria-expanded',String(open));if(open)c.scrollIntoView({behavior:'smooth',block:'start'});});
+
+/* ===== Navigacijos stiliai ===== */
+(function(){
+var NAVT={
+lt:{h:'🧭 Navigacija',bottom:'Apačioje',top:'Viršuje',cards:'Kortelės',hint:'Pasirink, kaip patogiau judėti programėlėje. Pasirinkimas įsimenamas.',metai:'📅 Metų kalendorius',metaiS:'Visų rūšių draudimai per metus',leid:'🎫 Leidimų kainos',leidS:'Kainos, kur pirkti ir šeimos vedlys',q1:'🎣 Ar galiu žvejoti?',q1s:'Telkinys, žuvis ir atsakymas iš karto',q2:'🎫 Kokio leidimo reikia?',q2s:'Telkinio statusas ir kur pirkti',q3:'⛔ Kas draudžiama?',q3s:'Draudimai, dydžiai ir limitai',q4:'⭐ Mano leidimai',q4s:'Leidimai, mėgstami ir priminimai',home:'Pradžia',nav:'Navigacija'},
+uk:{h:'🧭 Навігація',bottom:'Внизу',top:'Вгорі',cards:'Картки',hint:'Обери, як зручніше рухатися застосунком. Вибір запам’ятовується.',metai:'📅 Календар року',metaiS:'Заборони для всіх видів протягом року',leid:'🎫 Ціни дозволів',leidS:'Ціни, де купити і сімейний помічник',q1:'🎣 Чи можу я рибалити?',q1s:'Водойма, риба і відповідь одразу',q2:'🎫 Який дозвіл потрібен?',q2s:'Статус водойми і де купити',q3:'⛔ Що заборонено?',q3s:'Заборони, розміри і ліміти',q4:'⭐ Мої дозволи',q4s:'Дозволи, улюблені і нагадування',home:'Початок',nav:'Навігація'},
+en:{h:'🧭 Navigation',bottom:'Bottom',top:'Top',cards:'Cards',hint:'Choose how you prefer to move around the app. Your choice is remembered.',metai:'📅 Year calendar',metaiS:'Closed seasons for all species through the year',leid:'🎫 Permit prices',leidS:'Prices, where to buy and the family guide',q1:'🎣 Can I fish?',q1s:'Water, fish and an instant answer',q2:'🎫 Which permit do I need?',q2s:'Water status and where to buy',q3:'⛔ What is banned?',q3s:'Bans, sizes and limits',q4:'⭐ My permits',q4s:'Permits, favourites and reminders',home:'Home',nav:'Navigation'}};
+function navStyle(){var v=null;try{v=lsGet('zveju-navstyle',null)}catch(e){}return(v==='top'||v==='cards')?v:'bottom'}
+var curTab='siandien';
+function parentTab(id){return id==='metai'?'zuvys':id==='leidimai'?'telkinys':id}
+function syncNav(){
+ var st=navStyle();document.body.dataset.navstyle=st;document.body.dataset.curtab=curTab;
+ document.querySelectorAll('[data-nav-choice]').forEach(function(b){var on=b.dataset.navChoice===st;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false')});
+ var t=NAVT[LANG]||NAVT.lt;
+ var set=function(id,txt){var el=document.getElementById(id);if(el)el.textContent=txt};
+ set('setNavH',t.h);set('setNavHint',t.hint);
+ document.querySelectorAll('[data-nav-choice]').forEach(function(b){b.textContent=t[b.dataset.navChoice]});
+ document.querySelectorAll('[data-q]').forEach(function(el){el.textContent=t[el.dataset.q]});
+ var qc=document.getElementById('qCards');if(qc)qc.setAttribute('aria-label',t.nav);
+ var ch=document.getElementById('cardsHome');if(ch){ch.setAttribute('aria-label',t.home);ch.title=t.home;ch.classList.toggle('show',curTab!=='siandien')}
+ [['navShortcutMetai',t.metai,t.metaiS],['navShortcutLeidimai',t.leid,t.leidS]].forEach(function(x){var el=document.getElementById(x[0]);if(el&&el.dataset.txt!==x[1]){el.dataset.txt=x[1];el.textContent='';var b=document.createElement('span');b.textContent=x[1];var sm2=document.createElement('small');sm2.textContent=x[2];el.appendChild(b);el.appendChild(sm2)}});
+ document.querySelectorAll('.nav [data-tab]').forEach(function(b){var on=parentTab(curTab)===b.dataset.tab;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+}
+function addShortcut(secId,id,tab){var sec=document.getElementById(secId);if(!sec||document.getElementById(id))return;var btn=document.createElement('button');btn.type='button';btn.className='navshortcut';btn.id=id;btn.addEventListener('click',function(){window.showTab(tab)});sec.insertBefore(btn,sec.firstChild)}
+addShortcut('zuvys','navShortcutMetai','metai');
+addShortcut('telkinys','navShortcutLeidimai','leidimai');
+var _origShow=window.showTab;
+window.showTab=function(id,fromBack){
+ if(id===curTab&&!fromBack){syncNav();return}
+ curTab=id;_origShow(id);
+ if(!fromBack){try{history.pushState({zvejuTab:id},'')}catch(e){}}
+ syncNav();
+};
+document.querySelectorAll('[data-qtab]').forEach(function(b){b.addEventListener('click',function(){window.showTab(b.dataset.qtab)})});
+var ch=document.getElementById('cardsHome');if(ch)ch.addEventListener('click',function(){window.showTab('siandien')});
+document.querySelectorAll('[data-nav-choice]').forEach(function(b){b.addEventListener('click',function(){try{lsSet('zveju-navstyle',b.dataset.navChoice)}catch(e){}syncNav()})});
+window.addEventListener('popstate',function(e){
+ var so=document.getElementById('settingsOverlay');if(so&&!so.classList.contains('hidden'))return;
+ var ov=document.getElementById('inspOverlay');if(ov&&!ov.classList.contains('hidden'))return;
+ var id=e.state&&e.state.zvejuTab;
+ if(id&&id!==curTab){curTab=id;_origShow(id);syncNav()}
+ else if(!id&&curTab!=='siandien'){curTab='siandien';_origShow('siandien');syncNav()}
+});
+var _origRenderSettings=window.renderSettingsStatic;
+syncNav();
+document.querySelectorAll('[data-lang]').forEach(function(b){b.addEventListener('click',function(){setTimeout(syncNav,50)})});
+document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('.nav [data-tab]'):null;if(b&&b.dataset.tab!==curTab){curTab=b.dataset.tab;try{history.pushState({zvejuTab:curTab},'')}catch(err){}setTimeout(syncNav,0)}},true);
+})();
 </script></body></html>
