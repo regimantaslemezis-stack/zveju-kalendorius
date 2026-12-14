@@ -596,6 +596,17 @@ const COND_T={
 lt:{cond:'Sąlygos prie telkinio',wind:'vėjas',gust:'gūsiai',pressure:'slėgis',per24:'per artimiausias 24 val.',rising:'kyla',falling:'krenta',stable:'stabilus',waterTemp:'vandens temperatūra',levelChange:'lygio pokytis per parą',station:'stotis',src:'Duomenys: LHMT (meteo.lt)',dirs:['Š','ŠR','R','PR','P','PV','V','ŠV']},
 uk:{cond:'Умови біля водойми',wind:'вітер',gust:'пориви',pressure:'тиск',per24:'за найближчі 24 год.',rising:'зростає',falling:'падає',stable:'стабільний',waterTemp:'температура води',levelChange:'зміна рівня за добу',station:'станція',src:'Дані: LHMT (meteo.lt)',dirs:['Пн','ПнС','С','ПдС','Пд','ПдЗ','З','ПнЗ']},
 en:{cond:'Conditions at the water',wind:'wind',gust:'gusts',pressure:'pressure',per24:'over the next 24 h',rising:'rising',falling:'falling',stable:'stable',waterTemp:'water temperature',levelChange:'level change in 24 h',station:'station',src:'Data: LHMT (meteo.lt)',dirs:['N','NE','E','SE','S','SW','W','NW']}};
+let _fetchSeq=0,_fetchCbs={};
+window.onFetchJsonResult=function(id,txt){let cb=_fetchCbs[id];delete _fetchCbs[id];if(cb)cb(txt)};
+function fetchJsonBridge(url){return new Promise(function(resolve){
+ if(window.AndroidApp&&typeof AndroidApp.fetchJson==='function'){
+  let id='f'+(++_fetchSeq);_fetchCbs[id]=function(txt){try{resolve(txt?JSON.parse(txt):null)}catch(e){resolve(null)}};
+  try{AndroidApp.fetchJson(url,id)}catch(e){delete _fetchCbs[id];resolve(null)}
+  setTimeout(function(){if(_fetchCbs[id]){delete _fetchCbs[id];resolve(null)}},15000);
+ }else{
+  fetch(url).then(function(r){return r.ok?r.json():null}).then(resolve).catch(function(){resolve(null)});
+ }
+})}
 let _condToken=0,_condCache={};
 function condNum(v,d){let loc=LANG==='lt'?'lt-LT':LANG==='uk'?'uk-UA':'en-GB';return Number(v).toLocaleString(loc,{minimumFractionDigits:d,maximumFractionDigits:d})}
 async function loadCond(w){
@@ -611,8 +622,8 @@ async function loadCond(w){
  try{
   let best=null,bd=1e9;
   for(let p of LHMT_PLACES){let d=haversineKm(_lat,_lon,p[1],p[2]);if(d<bd){bd=d;best=p}}
-  let r=await fetch('https://api.meteo.lt/v1/places/'+best[0]+'/forecasts/long-term');
-  if(r.ok){let j=await r.json(),ts=j.forecastTimestamps||[];
+  let j=await fetchJsonBridge('https://api.meteo.lt/v1/places/'+best[0]+'/forecasts/long-term');
+  if(j){let ts=j.forecastTimestamps||[];
    if(ts.length){let now=ts[0],later=ts[Math.min(24,ts.length-1)];
     let dp=later.seaLevelPressure-now.seaLevelPressure;
     let trend=Math.abs(dp)<1?t.stable:(dp>0?t.rising+' +'+condNum(dp,0):t.falling+' '+condNum(dp,0));
@@ -625,8 +636,8 @@ async function loadCond(w){
   if(cands.length){
    cands.sort((a,b)=>haversineKm(_lat,_lon,a[2],a[3])-haversineKm(_lat,_lon,b[2],b[3]));
    let st=cands[0],dist=haversineKm(_lat,_lon,st[2],st[3]);
-   let r=await fetch('https://api.meteo.lt/v1/hydro-stations/'+st[0]+'/observations/measured/latest');
-   if(r.ok){let j=await r.json(),obs=(j.observations||[]).filter(o=>typeof o.waterLevel==='number');
+   let j=await fetchJsonBridge('https://api.meteo.lt/v1/hydro-stations/'+st[0]+'/observations/measured/latest');
+   if(j){let obs=(j.observations||[]).filter(o=>typeof o.waterLevel==='number');
     if(obs.length){let first=obs[0],last=obs[obs.length-1],dl=last.waterLevel-first.waterLevel;
      let dlTxt=(dl>0?'+':'')+condNum(dl,1)+' cm';
      lines.push('💧 '+t.waterTemp+' <b>'+condNum(last.waterTemperature,1)+' °C</b> · '+t.levelChange+' <b>'+dlTxt+'</b> ('+t.station+' '+escHtml(j.station?j.station.name:st[0])+(typeof w.lat==='number'?', '+fmtDist(dist,T()):'')+')');

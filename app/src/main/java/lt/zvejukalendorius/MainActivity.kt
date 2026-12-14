@@ -23,6 +23,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.webkit.WebViewAssetLoader
+import java.net.URL
+import javax.net.ssl.HttpsURLConnection
+import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
     private var webViewRef: WebView? = null
@@ -85,6 +88,42 @@ class MainActivity : ComponentActivity() {
                             @JavascriptInterface
                             fun requestLocation() {
                                 runOnUiThread { requestLocationInternal() }
+                            }
+
+
+                            // LHMT (api.meteo.lt) neturi CORS antraštės, todėl
+                            // WebView fetch tyliai blokuojamas. Užklausą daro
+                            // Android pusė, tik https ir tik api.meteo.lt.
+                            @JavascriptInterface
+                            fun fetchJson(url: String, callbackId: String) {
+                                Thread {
+                                    var body: String? = null
+                                    try {
+                                        val u = URL(url)
+                                        if (u.protocol == "https" && u.host == "api.meteo.lt") {
+                                            val conn = u.openConnection() as HttpsURLConnection
+                                            conn.connectTimeout = 10000
+                                            conn.readTimeout = 10000
+                                            conn.requestMethod = "GET"
+                                            if (conn.responseCode in 200..299) {
+                                                body = conn.inputStream.bufferedReader()
+                                                    .use { it.readText() }
+                                            }
+                                            conn.disconnect()
+                                        }
+                                    } catch (e: Exception) {
+                                        body = null
+                                    }
+                                    val payload = if (body != null) JSONObject.quote(body) else "null"
+                                    val id = JSONObject.quote(callbackId)
+                                    runOnUiThread {
+                                        webViewRef?.evaluateJavascript(
+                                            "window.onFetchJsonResult && " +
+                                                "window.onFetchJsonResult($id, $payload)",
+                                            null
+                                        )
+                                    }
+                                }.start()
                             }
 
                             @JavascriptInterface
