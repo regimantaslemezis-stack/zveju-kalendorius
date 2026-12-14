@@ -183,7 +183,8 @@ html[data-theme="light"]{color-scheme:light}
 body[data-navstyle="bottom"]{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 body[data-navstyle="bottom"] .nav{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:55;padding-bottom:env(safe-area-inset-bottom,0px)}
 body[data-navstyle="top"] .navin{grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 10px!important}
-body[data-navstyle="bottom"] .navin{grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 10px!important}
+body[data-navstyle="bottom"] .navin{grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 6px!important;gap:6px}
+body[data-navstyle="bottom"] .nav button,body[data-navstyle="top"] .nav button{min-width:0;padding:6px 1px;font-size:11px;line-height:1.12;overflow-wrap:break-word;word-break:normal;hyphens:auto;text-wrap:balance}
 #gearNavBtn{display:none;font-size:20px}
 body[data-navstyle="bottom"] #gearNavBtn{display:block}
 body[data-navstyle="bottom"] .gearbtn{display:none}
