@@ -18,6 +18,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
@@ -36,6 +37,19 @@ class MainActivity : ComponentActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
+        // „Atgal“ pirmiausia uždaro pilno ekrano režimus (inspektorių),
+        // o ne išmeta iš programėlės.
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                val wv = webViewRef
+                if (wv == null) { finish(); return }
+                wv.evaluateJavascript(
+                    "window.__handleBack ? window.__handleBack() : false"
+                ) { result ->
+                    if (result != "true") finish()
+                }
+            }
+        })
         super.onCreate(savedInstanceState)
         setContent {
             AndroidView(

@@ -266,8 +266,22 @@ try:
           f"įžuvinimas: {sum(1 for r in rows if 'stocking' in r)} įrašų")
     covered = len([c for c in lake_codes if str(c) in coords])
     print(f"Koordinatės: {covered}/{len(lake_codes)} unikalių ežerų/tvenkinių kodų")
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"generated": date.today().isoformat(), "source": "ALIS L03", "waters": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
+    # Apsauga nuo tuščio/dalinio ALIS atsakymo: jei išnuomotų skaičius
+    # įtartinai mažas arba krito daugiau nei perpus, senas failas lieka.
+    new_leased = sum(bool(x['leased']) for x in rows)
+    old_leased = None
+    if OUT.exists():
+        try:
+            old = json.loads(OUT.read_text(encoding="utf-8"))
+            old_leased = sum(bool(x.get('leased')) for x in old.get('waters', []))
+        except Exception:
+            old_leased = None
+    if new_leased < 100 or (old_leased and new_leased < old_leased * 0.5):
+        print(f"WARNING: ALIS grąžino tik {new_leased} išnuomotų "
+              f"(buvo {old_leased}); waters.json neperrašomas")
+    else:
+        OUT.parent.mkdir(parents=True, exist_ok=True)
+        OUT.write_text(json.dumps({"generated": date.today().isoformat(), "source": "ALIS L03", "waters": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Telkinių: {len(rows)}, išnuomotų: {sum(bool(x['leased']) for x in rows)}, limituotų: {sum(bool(x['limited']) for x in rows)}")
 except Exception as exc:
     # Jei ALIS nepasiekiama, build neturi kristi: lieka repozitorijoje esanti
