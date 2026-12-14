@@ -25,7 +25,14 @@ jobs:
           gradle-version: '8.9'
       - name: Download offline font files
         run: python scripts/download_fonts.py
+      - name: Decode signing keystore
+        env:
+          ZVEJU_KEYSTORE_BASE64: ${{ secrets.ZVEJU_KEYSTORE_BASE64 }}
+        run: echo "$ZVEJU_KEYSTORE_BASE64" | base64 -d > app/zveju-release.p12
       - name: Build debug APK
+        env:
+          ZVEJU_KEYSTORE_PASSWORD: ${{ secrets.ZVEJU_KEYSTORE_PASSWORD }}
+          ZVEJU_KEY_ALIAS: ${{ secrets.ZVEJU_KEY_ALIAS }}
         run: gradle --no-daemon assembleDebug -PversionName=1.0.${{ github.run_number }} -PversionCode=${{ github.run_number }}
       - uses: actions/upload-artifact@v4
         with:
