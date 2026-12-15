@@ -58,6 +58,7 @@ class MainActivity : ComponentActivity() {
                     val assetLoader = WebViewAssetLoader.Builder()
                         .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(context))
                         .build()
+                    WebView.setWebContentsDebuggingEnabled(false)
                     WebView(context).apply {
                         webViewRef = this
                         settings.javaScriptEnabled = true
@@ -71,10 +72,22 @@ class MainActivity : ComponentActivity() {
 
                             override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest): Boolean {
                                 val uri = request.url
-                                return if (uri.scheme == "https" || uri.scheme == "http") {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-                                    true
-                                } else false
+                                // Saugumas: viduje lieka tik programėlės turinys,
+                                // http/https atidaromi išorėje, visi kiti scheme
+                                // (intent:, file:, javascript: ir pan.) blokuojami.
+                                if (uri.scheme == "https" &&
+                                    uri.host == "appassets.androidplatform.net"
+                                ) {
+                                    return false
+                                }
+                                if (uri.scheme == "https" || uri.scheme == "http") {
+                                    try {
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                                    } catch (e: Exception) {
+                                        // Nėra programėlės nuorodai atidaryti.
+                                    }
+                                }
+                                return true
                             }
                         }
                         webChromeClient = WebChromeClient()

@@ -34,9 +34,25 @@ android {
     buildTypes {
         debug {
             signingConfig = signingConfigs.getByName("fixed")
+            // Saugumas: platinamas APK neturi būti debuggable net jei
+            // workflow dar paleidžia assembleDebug.
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
         release {
             signingConfig = signingConfigs.getByName("fixed")
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
     buildFeatures { compose = true }
