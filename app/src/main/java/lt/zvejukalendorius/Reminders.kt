@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -52,6 +53,23 @@ object ReminderScheduler {
         )
     }
 
+    /** Ar pranesimai tikrai bus parodyti (leidimas + kanalas). */
+    fun notificationsEnabled(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) return false
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val nm = context.getSystemService(NotificationManager::class.java)
+            val channel = nm?.getNotificationChannel(CHANNEL_ID)
+            if (channel != null &&
+                channel.importance == NotificationManager.IMPORTANCE_NONE
+            ) return false
+        }
+        return true
+    }
+
     /** Suplanuoja zadedintuva artimiausiam dar neissiustam priminimui. */
     fun scheduleNext(context: Context) {
         val ev = events(context)
@@ -79,6 +97,11 @@ object ReminderScheduler {
                 set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
             }
             if (System.currentTimeMillis() < evening.timeInMillis) evening.timeInMillis
+            // Pranesimai isjungti: priminimas neprarandamas, bet ir
+            // nebandome kas 5 s - pakartojimas po 6 val. (arba anksciau,
+            // kai naudotojas atidaro programėlę ir leidima ijungia).
+            else if (!notificationsEnabled(context))
+                System.currentTimeMillis() + 6 * 60 * 60 * 1000L
             else System.currentTimeMillis() + 5_000
         } else {
             val parts = nextDate.split("-").map { it.toInt() }
@@ -118,6 +141,12 @@ object ReminderScheduler {
     /** Issiuncia visus siandien (ar anksciau) terminuotus priminimus. */
     fun deliverDue(context: Context) {
         ensureChannel(context)
+        if (!notificationsEnabled(context)) {
+            // Nezymime issiustais: ijungus pranesimus priminimas dar
+            // bus pristatytas (scheduleNext pakartos po 6 val.).
+            scheduleNext(context)
+            return
+        }
         val ev = events(context)
         val done = notified(context)
         val today = todayString()
@@ -141,13 +170,28 @@ object ReminderScheduler {
                 .setContentIntent(pi)
                 .setAutoCancel(true)
                 .build()
+            // Labai seni priminimai (telefonas ilgai isjungtas ar
+            // pranesimai ilgai isjungti) nebeaktualus - atmetame.
+            val stale = try {
+                val parts = date.split("-").map { it.toInt() }
+                val due = Calendar.getInstance().apply {
+                    set(parts[0], parts[1] - 1, parts[2], 0, 0, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }.timeInMillis
+                System.currentTimeMillis() - due > 7L * 24 * 60 * 60 * 1000
+            } catch (e: Exception) { false }
+            if (stale) {
+                done.add(id)
+                continue
+            }
             try {
                 NotificationManagerCompat.from(context).notify(id.hashCode(), notification)
+                // Zymime issiustu tik sekmingai parodžius.
+                done.add(id)
             } catch (ex: SecurityException) {
-                // Nera POST_NOTIFICATIONS leidimo - priminimas praleidziamas,
-                // bet zymimas issiustu, kad nebandytu be galo.
+                // Leidimas atimtas tarp patikros ir siuntimo:
+                // nezymime, scheduleNext pakartos veliau.
             }
-            done.add(id)
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putString(KEY_NOTIFIED, done.joinToString("\n")).apply()

@@ -253,13 +253,13 @@ class MainActivity : ComponentActivity() {
         if (fresh != null &&
             System.currentTimeMillis() - fresh.time < 5 * 60 * 1000
         ) {
-            sendLocationResult(fresh.latitude, fresh.longitude)
+            sendLocationResult(fresh.latitude, fresh.longitude, fresh.time)
             return
         }
         locationDone = false
         val listener = object : LocationListener {
             override fun onLocationChanged(location: Location) {
-                finishLocation(location.latitude, location.longitude, null)
+                finishLocation(location.latitude, location.longitude, location.time, null)
             }
             @Deprecated("Deprecated in Java")
             override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
@@ -277,7 +277,7 @@ class MainActivity : ComponentActivity() {
         if (!requested) {
             val fallback = lastKnown
             if (fallback != null) {
-                sendLocationResult(fallback.latitude, fallback.longitude)
+                sendLocationResult(fallback.latitude, fallback.longitude, fallback.time)
             } else {
                 sendLocationError("unavailable")
             }
@@ -287,16 +287,16 @@ class MainActivity : ComponentActivity() {
             // Per 10 s naujos vietos negavome: senesnė žinoma arba klaida.
             val fallback = lastKnown
             if (fallback != null) {
-                finishLocation(fallback.latitude, fallback.longitude, null)
+                finishLocation(fallback.latitude, fallback.longitude, fallback.time, null)
             } else {
-                finishLocation(0.0, 0.0, "timeout")
+                finishLocation(0.0, 0.0, 0L, "timeout")
             }
         }
         locationTimeout = timeout
         locationHandler.postDelayed(timeout, 10000)
     }
 
-    private fun finishLocation(lat: Double, lon: Double, error: String?) {
+    private fun finishLocation(lat: Double, lon: Double, timeMs: Long, error: String?) {
         if (locationDone) return
         locationDone = true
         locationTimeout?.let { locationHandler.removeCallbacks(it) }
@@ -309,13 +309,18 @@ class MainActivity : ComponentActivity() {
                 lm?.removeUpdates(listener)
             } catch (e: Exception) { /* ignore */ }
         }
-        if (error != null) sendLocationError(error) else sendLocationResult(lat, lon)
+        if (error != null) sendLocationError(error) else sendLocationResult(lat, lon, timeMs)
     }
 
-    private fun sendLocationResult(lat: Double, lon: Double) {
+    private fun sendLocationResult(lat: Double, lon: Double, timeMs: Long) {
+        // Vietos amzius sekundemis: JS ji parodo ekrane ir perspeja
+        // del senos vietos (pvz., fallback po timeout).
+        val ageSec = if (timeMs > 0) {
+            ((System.currentTimeMillis() - timeMs) / 1000).coerceAtLeast(0)
+        } else -1
         runOnUiThread {
             webViewRef?.evaluateJavascript(
-                "window.onLocationResult && window.onLocationResult($lat, $lon)", null
+                "window.onLocationResult && window.onLocationResult($lat, $lon, $ageSec)", null
             )
         }
     }
