@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.content.Context
+import android.content.res.Configuration
 import android.content.Intent
 import android.location.Location
 import android.location.LocationListener
@@ -34,6 +35,13 @@ class MainActivity : ComponentActivity() {
     private var locationDone = true
     private val locationHandler = Handler(Looper.getMainLooper())
     private var locationTimeout: Runnable? = null
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        webViewRef?.evaluateJavascript(
+            "window.__systemThemeChanged && window.__systemThemeChanged()", null
+        )
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -104,6 +112,12 @@ class MainActivity : ComponentActivity() {
                             } catch (e: Exception) {
                                 "1.0"
                             }
+                            @JavascriptInterface
+                            fun isSystemDark(): Boolean =
+                                (context.resources.configuration.uiMode and
+                                    Configuration.UI_MODE_NIGHT_MASK) ==
+                                    Configuration.UI_MODE_NIGHT_YES
+
                             @JavascriptInterface
                             fun syncReminders(json: String) {
                                 ReminderScheduler.saveAndSchedule(context, json)
