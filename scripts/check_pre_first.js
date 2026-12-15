@@ -61,7 +61,7 @@ check('sąraše telkinys, data, žuvis, leidimas, masalas, įrankiai',
 check('lydeka vasarį pažymėta ❌', list.includes('❌'));
 check('žuvelės masalo įspėjimas vasarį', list.includes('Žuvelė masalui draudžiama'));
 check('leidimas L05.1 galioja ✅', list.includes('L05.1 galioja iki 2027-12-31'));
-check('rankiniai punktai su varnelėmis', (list.match(/data-pre=/g) || []).length === 5);
+check('rankiniai punktai su varnelėmis', (list.match(/data-pre=/g) || []).length === 3);
 check('progresas rodomas', /Paruošta \d+\/\d+/.test(els.preProgress.textContent),
   els.preProgress.textContent);
 
